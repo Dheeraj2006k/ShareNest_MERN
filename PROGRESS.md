@@ -1,5 +1,14 @@
 # Progress
-Current milestone: M1 in progress. M1.1 complete. Next planned feature: M1.2 (not authorized in this turn).
+Current state: initial implementation through M7 is present. M8 and M9 remain pending. See the checkpoint below for verified scope and gaps.
+
+## Repository checkpoint — 2026-12-19
+
+- Reviewed the working tree and committed the coupled backend, shared-contract, frontend and lockfile changes as `9d28a21` (`feat: checkpoint backend workflows and client implementation`). This is a checkpoint of existing work, not a reconstruction of feature-by-feature development history. Foundation commit `4d2e8df` and merge commit `8ef718f` were already present on `origin/main`.
+- Implementation present: all seven database models, indexes, date/state utilities and synthetic seed; authentication, invite joining, profile, item, reservation, dashboard and notification HTTP code; React/Vite client covering the planned M7 routes. This checkpoint made no functional source changes.
+- Verification reported by the user before this checkpoint, not rerun here: backend integration tests through M6 passed; frontend build and TypeScript compilation passed; React Router DOM 7.18.8 and Vite 7.3.8 installed; npm audit reported zero vulnerabilities; Atlas connection, index initialization, demo seed, both health endpoints, browser login and catalogue retrieval succeeded. Exact commands, counts and logs for those later checks were not supplied. Existing M0 and M1.1 evidence below remains valid.
+- Security review: `.env` is ignored and was neither staged nor present in reachable Git history. `.env.example` now has empty placeholders for MongoDB URI, JWT secret, demo invite code and demo password. A pre-commit working-tree version had demo values matching the ignored local `.env`; those values were removed before staging. Exact local secret values were not found in staged files or reachable commits. Earlier commits contain a noncredential localhost MongoDB example URI in `.env.example`; history was not rewritten. No Atlas URI or actual JWT secret was found in reachable history.
+- Open evidence gaps: `docs/FRONTEND.md` still describes D6 approval as pending; a recorded branding approval and Code0 checkpoint evidence were not found. Browser verification is documented only for login and catalogue retrieval, so the full M7 interaction gate is not established. Render deployment and final M8 regression remain unverified.
+- Checkpoint commands: `git status --short --branch`, `git diff --stat`, `git diff --cached --stat`, `git ls-files --others --exclude-standard`, `git log --oneline --decorate -8`, reachable-history path/content scans, exact-value comparisons against ignored `.env` without printing values, `git diff --cached --check`. No dependency installation or test rerun was performed.
 
 ## Feature log
 
@@ -32,4 +41,4 @@ Current milestone: M1 in progress. M1.1 complete. Next planned feature: M1.2 (no
 - Limits/next: no Atlas credentials were supplied, so external database startup and deployment remain untested. M1 collection schemas and remaining integrity gate are pending. Stop before M1.2.
 
 ## Gates
-M0: passed — clean npm install/typecheck/lint/format checks and actual replica-set commit, rollback, and concurrent unique-slot evidence. M1, M2, M3, M4, M5, M6, D6, M7A, M7B, M7C, M7D, M8, M9: pending.
+M0: passed with recorded evidence. M1-M6: implementation present and tests reported passing by the user; exact later test logs and Code0 evidence are not recorded here. D6: branding approval not recorded. M7A-D: implementation present; frontend build/typecheck and browser login/catalogue reported passing, full interaction gate pending. M8-M9: pending.
