@@ -1,0 +1,32 @@
+{
+  "name": "sharenest",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.19.0",
+    "npm": "10.9.3"
+  },
+  "packageManager": "npm@10.9.3",
+  "workspaces": [
+    "client",
+    "server",
+    "packages/*"
+  ],
+  "scripts": {
+    "typecheck": "npm run typecheck -w @sharenest/contracts && npm run typecheck -w @sharenest/server",
+    "lint": "eslint .",
+    "format:check": "prettier --check package.json eslint.config.mjs tsconfig.base.json client/package.json server/package.json server/tsconfig.json server/tsconfig.feasibility.json server/src server/tests packages/contracts/package.json packages/contracts/tsconfig.json packages/contracts/src",
+    "build": "npm run build -w @sharenest/contracts && npm run build -w @sharenest/server",
+    "start": "npm run start -w @sharenest/server",
+    "test:feasibility": "npm run test:feasibility -w @sharenest/server",
+    "test:database": "npm run test:database -w @sharenest/server"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.76.0"
+  }
+}
