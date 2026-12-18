@@ -8,17 +8,32 @@
     "build": "tsc -p tsconfig.json",
     "start": "node dist/server.js",
     "indexes:ensure": "node dist/scripts/ensure-indexes.js",
+    "seed:demo": "node dist/scripts/seed.js",
     "test:database": "vitest run tests/database-lifecycle.test.ts",
-    "test:feasibility": "vitest run tests/replica-set.test.ts"
+    "test:feasibility": "vitest run tests/replica-set.test.ts",
+    "test:m1": "vitest run tests/m1-integrity.test.ts"
   },
   "dependencies": {
     "@sharenest/contracts": "0.0.0",
+    "bcrypt": "6.0.0",
+    "cookie-parser": "1.4.7",
     "dotenv": "18.0.10",
     "express": "5.3.0",
-    "mongoose": "9.13.6"
+    "express-rate-limit": "8.7.6",
+    "helmet": "9.0.0",
+    "jsonwebtoken": "9.0.3",
+    "luxon": "3.7.2",
+    "mongoose": "9.13.6",
+    "pino": "10.4.0",
+    "pino-http": "11.0.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
+    "@types/bcrypt": "6.0.0",
+    "@types/cookie-parser": "1.4.10",
     "@types/express": "5.0.6",
+    "@types/jsonwebtoken": "9.0.10",
+    "@types/luxon": "3.7.6",
     "@types/node": "22.20.8",
     "mongodb-memory-server-core": "12.0.0",
     "vitest": "5.1.2"

@@ -14,13 +14,15 @@
     "packages/*"
   ],
   "scripts": {
-    "typecheck": "npm run typecheck -w @sharenest/contracts && npm run typecheck -w @sharenest/server",
+    "typecheck": "npm run typecheck -w @sharenest/contracts && npm run typecheck -w @sharenest/server && npm run typecheck -w @sharenest/client",
     "lint": "eslint .",
     "format:check": "prettier --check package.json eslint.config.mjs tsconfig.base.json client/package.json server/package.json server/tsconfig.json server/tsconfig.feasibility.json server/src server/tests packages/contracts/package.json packages/contracts/tsconfig.json packages/contracts/src",
-    "build": "npm run build -w @sharenest/contracts && npm run build -w @sharenest/server",
+    "build": "npm run build -w @sharenest/contracts && npm run build -w @sharenest/server && npm run build -w @sharenest/client",
     "start": "npm run start -w @sharenest/server",
     "test:feasibility": "npm run test:feasibility -w @sharenest/server",
-    "test:database": "npm run test:database -w @sharenest/server"
+    "test:database": "npm run test:database -w @sharenest/server",
+    "test:m1": "npm run test:m1 -w @sharenest/server",
+    "dev:client": "npm run dev -w @sharenest/client"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

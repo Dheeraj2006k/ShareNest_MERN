@@ -10,11 +10,11 @@ import { IndexVerificationError } from "./shared/database/indexes.js";
 
 async function main(): Promise<void> {
   const config = parseConfig(process.env);
-  await connectDatabase(config);
+  const connection = await connectDatabase(config);
   let server: Server;
   try {
     server = await new Promise<Server>((resolve, reject) => {
-      const candidate = createApp().listen(config.PORT);
+      const candidate = createApp(config, connection).listen(config.PORT);
       candidate.once("listening", () => resolve(candidate));
       candidate.once("error", reject);
     });

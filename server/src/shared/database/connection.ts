@@ -1,6 +1,7 @@
 import mongoose, { type ClientSession, type Connection } from "mongoose";
 import type { AppConfig } from "../../config/env.js";
 import { ensureRequiredIndexes } from "./indexes.js";
+import { ensureModelIndexes } from "./model-indexes.js";
 
 let activeConnection: Connection | undefined;
 let connecting: Promise<Connection> | undefined;
@@ -19,6 +20,8 @@ export async function connectDatabase(config: AppConfig): Promise<Connection> {
     });
     try {
       await connection.asPromise();
+      await ensureRequiredIndexes(connection);
+      await ensureModelIndexes(connection);
       await ensureRequiredIndexes(connection);
       activeConnection = connection;
       return connection;
