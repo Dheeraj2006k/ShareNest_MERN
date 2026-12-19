@@ -251,7 +251,7 @@ Methods, request bodies, response shapes, and access rules are in the [API refer
 
 ## Authentication and security
 
-Passwords are hashed with bcrypt. Login issues a signed JWT in an HttpOnly, SameSite=Lax cookie; Secure is enabled in production. Protected requests reload the user from MongoDB and check current community membership. The API applies input validation, authentication and ownership checks, Helmet headers, request and login rate limits, Origin validation for state-changing API requests, and a 64 KB JSON body limit. Secrets and password hashes are excluded from API responses. See [security details](docs/SECURITY.md).
+Passwords are hashed with bcrypt. Login issues a signed JWT in an HttpOnly, SameSite=Lax cookie; Secure is enabled in production. Protected requests reload the user from MongoDB and check current community membership. If a protected request returns 401, the client clears cached session and protected data and returns to login; login and registration errors remain visible in their forms. The API applies input validation, authentication and ownership checks, Helmet headers, request and login rate limits, Origin validation for state-changing API requests, and a 64 KB JSON body limit. Secrets and password hashes are excluded from API responses. See [security details](docs/SECURITY.md).
 
 ## Testing and verified results
 

@@ -1,6 +1,13 @@
 # Progress
 Current state: implementation through M7 is present. The final backend regression and submission collection are complete; full browser workflow and deployment gates remain pending.
 
+## Client session recovery — 2026-12-19
+
+- Browser report: the dashboard still displayed Alex while /api/v1/dashboard, /api/v1/communities/me, and /api/v1/notifications/unread-count returned 401. Code review found that the shared API client did not react to protected 401 responses, and the app could render cached /auth/me data after a failed recheck. TanStack Query's 15-second stale interval and retained prior data made the signed-in shell outlive the rejected session. The backend JWT verifier and cookie settings remained unchanged. The exact reason the original browser token failed verification was not captured.
+- Added one shared 401 handler that clears protected queries and sets cached /auth/me to signed out. Login and registration responses keep their normal form errors; successful auth repopulates the identity cache. The app gives a 401 result priority over old user data, so protected routes fall back to login. Logout clears the local session on success or a 401. Query retries remain disabled.
+- Focused verification: npm.cmd exec -- vitest run client/tests/auth-session.test.ts passed 7 tests; npm.cmd run build -w @sharenest/client passed TypeScript compilation and production Vite output; focused ESLint on changed supported TypeScript files passed. The repository's ESLint configuration does not lint TSX; the client build typechecked main.tsx. No backend regression or Atlas mutation was repeated.
+- Browser retest: the existing Chrome window showed the old bundle retaining Alex while protected GETs repeatedly returned 401. After reloading the rebuilt client, it navigated to /login; the console showed the expected /auth/me 401 and no new protected requests. A dummy invalid login remained on /login and displayed "Invalid email or password." Successful login and registration were not rerun.
+
 ## Final submission verification — 2026-12-19
 
 - Added a Postman Collection v2.1 with all 35 implemented method/path pairs, grouped by feature, plus local import/execution guidance. It has safe empty credential variables, relies on Postman's cookie jar, and includes Origin on every state-changing request. JSON parsing, script syntax, Origin checks, and validation against the official v2.1 schema passed. The collection was not executed against Atlas.

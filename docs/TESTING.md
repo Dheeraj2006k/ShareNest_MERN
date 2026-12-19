@@ -23,3 +23,7 @@ Earlier reported results include Atlas connection and ping, required indexes, de
 ## Remaining verification
 
 Full browser journeys, mobile and keyboard accessibility checks, deployed application smoke tests, a Postman workflow demonstration, coverage measurement, and performance benchmarks have not been evidenced. Add results only after running those checks. Do not infer that a route is browser-verified merely because its HTTP integration test passed.
+
+## Client session recovery check
+
+The focused client test in [auth-session.test.ts](../client/tests/auth-session.test.ts) passed 7 tests covering protected 401 cache invalidation, a failed /auth/me recheck, one-request behavior with retries disabled, 403 authorization preservation, login and registration errors, successful auth cache restoration, and logout with valid or invalid sessions. The client production build typechecked main.tsx. In the existing Chrome session, the old bundle visibly retained Alex alongside repeated protected 401s; reloading the new bundle navigated to /login after /auth/me returned 401. A dummy invalid login showed its form error. The exact reason the original JWT was rejected remains unknown; successful login and registration were not repeated in the browser.
