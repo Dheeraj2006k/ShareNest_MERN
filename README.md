@@ -18,11 +18,20 @@ Useful equipment often sits idle while neighbors need it briefly. Informal lendi
 - Responsive React interface for the above flows and an Express API with liveness/readiness endpoints.
 - Transactional approval, unique reservation slots, demo seeding, and startup index validation.
 
-The screens and API are implemented; the browser checks reported so far cover login and catalogue retrieval, not every workflow.
+The screens and API are implemented. Browser checks cover login and catalogue retrieval; the screenshots below show additional rendered pages, but do not establish that every interaction was exercised.
 
 ## Application screenshots
 
-Submission screenshots have **not yet been captured or committed**. This section intentionally contains no broken image references. Capture representative screens from the running application before submission, with demo data and no credentials visible.
+Screenshots from the local application with synthetic demo data:
+
+| Overview and discovery | Listings and item details |
+| --- | --- |
+| ![ShareNest landing page](docs/screenshots/landing.png)<br>**Landing:** introduction and sign-in entry point. | ![Signed-in dashboard for the demo community](docs/screenshots/dashboard.png)<br>**Dashboard:** community summary and activity counts. |
+| ![Catalogue with product images and filters](docs/screenshots/explore.png)<br>**Catalogue:** search and filter controls with item cards. | ![Demo user's listings](docs/screenshots/my-listings.png)<br>**My listings:** items shared by the signed-in demo user. |
+| ![Item details and availability selection for a ladder](docs/screenshots/reservation.png)<br>**Item details:** condition, availability, and reservation form. | ![Duplicate capture of the My listings page](docs/screenshots/item-details.png)<br>**Capture note:** `item-details.png` currently duplicates `my-listings.png`; the item details view is shown at left. |
+| ![Borrowing list with overdue and expired examples](docs/screenshots/borrowing.png)<br>**Borrowing:** demo reservation status examples. | ![Lending list with requested, approved, and checked-out examples](docs/screenshots/lending.png)<br>**Lending:** demo request and possession status examples. |
+
+The reservation screenshots show seeded statuses and visible pages; they do not demonstrate a complete browser-tested request-to-return journey.
 
 ## Technology stack
 
@@ -276,4 +285,4 @@ AI assistance was used during implementation and documentation review. No authen
 
 ## Known limitations and next steps
 
-The app has not been verified as deployed, and full browser journeys beyond login and listing retrieval have not been evidenced. Screenshots and genuine Code0 session evidence are still needed for a complete assessment package. The Postman collection has been structurally validated but its workflows have not been executed as a submission demonstration. Further improvements could include broader browser automation, accessibility review, operational monitoring, and deployment verification. See [known limitations](docs/KNOWN_LIMITATIONS.md) and the [deployment plan](docs/DEPLOYMENT.md).
+The app has not been verified as deployed, and full browser journeys beyond login and listing retrieval have not been evidenced. Submission screenshots are included, although `item-details.png` duplicates `my-listings.png`; genuine Code0 session evidence is still needed. The Postman collection has been structurally validated but its workflows have not been executed as a submission demonstration. Further improvements could include broader browser automation, accessibility review, operational monitoring, and deployment verification. See [known limitations](docs/KNOWN_LIMITATIONS.md) and the [deployment plan](docs/DEPLOYMENT.md).

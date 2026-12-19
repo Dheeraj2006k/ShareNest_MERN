@@ -1,5 +1,12 @@
 # Progress
-Current state: implementation through M7 is present. The final backend regression and submission collection are complete; full browser workflow and deployment gates remain pending.
+Current state: implementation through M7 is present. The final backend regression, submission collection, and screenshot capture are complete; full browser workflow and deployment gates remain pending.
+
+## Submission screenshots — 2026-12-19
+
+- Reviewed eight PNG files under `docs/screenshots/` and added relative image references with captions to README.md. All references resolve. The visible pages include the landing page, signed-in dashboard, catalogue, My listings, item details with availability and reservation form, borrowing list, and lending list. These images show rendered pages and seeded reservation statuses; they do not verify the complete browser reservation lifecycle.
+- Visual review found no visible credentials, email address, MongoDB connection string, JWT secret, environment file contents, or other sensitive information. The screenshots use localhost URLs and synthetic demo names/data.
+- `item-details.png` is byte-for-byte identical to `my-listings.png` and shows My listings. README labels this accurately and uses `reservation.png` for the item details and availability view. A distinct item details capture remains an optional submission cleanup.
+- Documentation-only check: `git diff --check` passed. No automated tests, dependency installation, application changes, or push were performed.
 
 ## Catalogue image refresh — 2026-12-19
 
