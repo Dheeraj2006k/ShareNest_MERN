@@ -1,14 +1,11 @@
 # Architecture
-Single-origin modular monolith; npm workspace monorepo. React/Vite/TS, Tailwind/shadcn, Lucide, React Router, TanStack Query, React Hook Form; Express 5/TS, Mongoose/Atlas, Zod, Luxon, bcrypt, jsonwebtoken, cookie-parser, Helmet, express-rate-limit, Pino/pino-http. Vitest, Supertest, mongodb-memory-server replica set; ESLint/Prettier. Render serves built React and API; Vite proxy in dev.
+ShareNest is an npm workspace modular monolith. The implemented stack is React 19, Vite 7, TypeScript, CSS, Lucide, React Router DOM 7, and TanStack Query on the client; Express 5, Mongoose 9, Zod, Luxon, bcrypt, jsonwebtoken, cookie-parser, Helmet, and express-rate-limit on the server. Tests use Vitest, native fetch for HTTP integration, and an isolated MongoDB memory replica set. Express serves the built React client and API from one origin; Vite proxies /api in development. Render is a deployment plan, not a verified deployment.
 
 ```
-client/src/{app,features,components/{ui,layout,common},pages,hooks,lib,styles}
-server/src/{config,modules,middleware,shared/{database,errors,http,security,utils},routes,scripts,types}
-server/src/{app.ts,server.ts}
-server/tests/{unit,integration,fixtures,helpers}
+client/src/{main.tsx,api.ts,style.css}
+server/src/{config,modules,shared/database,scripts,app.ts,server.ts}
+server/tests/{replica-set,database-lifecycle,m1-integrity,m2-m3-http,m4-m6-http}.test.ts
 packages/contracts/src/
-docs/decisions/
-postman/
-.github/workflows/
+docs/
 ```
-Modules auth, users, communities, items, reservations, activities, notifications, dashboard. Typical module routes/controller/service/model/validation/mapper/types/index; consolidate small modules. Reservations owns models reservation/slot, services reservation/availability/lending/expiration, domain state/policy/date-range. Public module interfaces only; avoid direct imports of foreign models. For archive/approval coordination use a narrow orchestration boundary importing both public interfaces, not circular dependencies. Shared contracts contains public schemas/enums/DTOs only, no server dependencies. app.ts constructs Express; server.ts connects/verifies indexes/listens/shuts down. Dashboard uses bounded parallel independent reads, never parallel operations inside transaction.
+Modules cover auth, users, communities, items, reservations, activities, notifications, and dashboard. Reservations own the state and date utilities. Shared contracts contain public contract code without server dependencies. app.ts constructs Express; server.ts connects, verifies indexes, listens, and shuts down. Dashboard uses bounded independent reads; operations inside a MongoDB transaction remain sequential.

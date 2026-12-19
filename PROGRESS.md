@@ -10,6 +10,12 @@ Current state: initial implementation through M7 is present. M8 and M9 remain pe
 - Open evidence gaps: `docs/FRONTEND.md` still describes D6 approval as pending; a recorded branding approval and Code0 checkpoint evidence were not found. Browser verification is documented only for login and catalogue retrieval, so the full M7 interaction gate is not established. Render deployment and final M8 regression remain unverified.
 - Checkpoint commands: `git status --short --branch`, `git diff --stat`, `git diff --cached --stat`, `git ls-files --others --exclude-standard`, `git log --oneline --decorate -8`, reachable-history path/content scans, exact-value comparisons against ignored `.env` without printing values, `git diff --cached --check`. No dependency installation or test rerun was performed.
 
+## Submission documentation — 2026-12-19
+
+- Replaced the README with an implementation-based evaluator guide and a five-activity Code0 evidence record. Corrected architecture, frontend, testing, deployment, and known-limitations notes that still described planned dependencies or gates as implemented.
+- Cross-checked documented npm commands against package scripts, local links against repository paths, and the environment template for safe placeholders. No application code, dependencies, or local .env values were changed.
+- Reused the previously reported test, build, Atlas, health, and limited browser evidence. No tests or installation were rerun for this documentation-only change. Screenshots, Postman collection, genuine Code0 output, full browser workflows, deployment, and final regression remain pending.
+
 ## Feature log
 
 ### M0.1 — complete (2026-12-18)
