@@ -26,11 +26,13 @@ it('auth, isolation, listing lifecycle and private fields',async()=>{
  expect((await call('/auth/login','POST',{email:'owner@example.com',password:'wrong'})).status).toBe(401);
  expect((await call('/auth/login','POST',{email:'owner@example.com',password:'test-password-123'})).status).toBe(200);
  expect((await call('/communities/join','POST',{inviteCode:'synthetic-invite-two'},owner)).status).toBe(409);
- const input={title:'Electric drill',description:'A useful electric drill',category:'POWER_TOOLS',condition:'GOOD',pickupInstructions:'Private location'};
+ const input={title:'Electric drill',description:'A useful electric drill',category:'POWER_TOOLS',condition:'GOOD',pickupInstructions:'Private location',imageUrls:['/images/items/cordless-drill.webp']};
  expect((await call('/items','POST',{...input,ownerId:'fake'},owner)).status).toBe(400);
+ expect((await call('/items','POST',{...input,imageUrls:['/images/items/../secret.webp']},owner)).status).toBe(400);
  const created=await call('/items','POST',input,owner);expect(created.status).toBe(201);const {data}=await created.json();const path='/items/'+data.id;
  expect((await call(path,'GET',undefined,outsider)).status).toBe(404);
  const publicItem=await (await call(path,'GET',undefined,peer)).json();expect(publicItem.data).not.toHaveProperty('pickupInstructions');expect(publicItem.data.owner).not.toHaveProperty('email');expect(publicItem.data).not.toHaveProperty('currentLoanId');
+ expect(publicItem.data.imageUrls).toEqual(['/images/items/cordless-drill.webp']);
  expect((await call(path,'PATCH',{title:'Changed'},peer)).status).toBe(403);
  expect((await (await call('/items?search=drill','GET',undefined,peer)).json()).pagination.total).toBe(1);
  expect((await call(path+'/pause','PATCH',{},owner)).status).toBe(200);expect((await call(path,'GET',undefined,peer)).status).toBe(404);

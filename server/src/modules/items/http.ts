@@ -3,7 +3,7 @@ import { Router, type Request } from 'express';
 import { type Connection, type HydratedDocument } from 'mongoose';
 import { z } from 'zod';
 import { itemCategories, itemConditions, type ActivityAction } from '@sharenest/contracts';
-import { itemModel, type ItemRecord } from './model.js';
+import { isAllowedItemImageUrl, itemModel, type ItemRecord } from './model.js';
 import { userModel } from '../users/model.js';
 import { reservationModel, slotModel } from '../reservations/model.js';
 import { communityToday, isCalendarDate } from '../reservations/domain/dates.js';
@@ -13,7 +13,7 @@ import { HttpError } from '../auth-http.js';
 import { DateTime } from 'luxon';
 import type { Types } from 'mongoose';
 
-const fields = z.strictObject({title:z.string().trim().min(3).max(100),description:z.string().trim().min(10).max(1500),category:z.enum(itemCategories),condition:z.enum(itemConditions),maxBorrowDays:z.number().int().min(1).max(14).optional(),usageInstructions:z.string().trim().max(1000).optional(),pickupInstructions:z.string().trim().max(500).optional(),imageUrls:z.array(z.url().max(2048).refine(v=>v.startsWith('https://'))).max(4).optional()});
+const fields = z.strictObject({title:z.string().trim().min(3).max(100),description:z.string().trim().min(10).max(1500),category:z.enum(itemCategories),condition:z.enum(itemConditions),maxBorrowDays:z.number().int().min(1).max(14).optional(),usageInstructions:z.string().trim().max(1000).optional(),pickupInstructions:z.string().trim().max(500).optional(),imageUrls:z.array(z.string().max(2048).refine(isAllowedItemImageUrl)).max(4).optional()});
 const query = z.strictObject({search:z.string().trim().max(100).optional(),category:z.enum(itemCategories).optional(),condition:z.enum(itemConditions).optional(),sort:z.enum(['newest','oldest','name-asc','name-desc']).default('newest'),page:z.coerce.number().int().min(1).max(10000).default(1),limit:z.coerce.number().int().min(1).max(50).default(20)});
 const idSchema=z.string().regex(/^[a-f0-9]{24}$/i);
 type Membership = (req:Request)=>Promise<{user:{_id:Types.ObjectId};community:{_id:Types.ObjectId;timezone:string}}>;

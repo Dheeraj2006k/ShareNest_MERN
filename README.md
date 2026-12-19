@@ -12,6 +12,7 @@ Useful equipment often sits idle while neighbors need it briefly. Informal lendi
 
 - Email/password registration and login, profile editing, invite-code community onboarding, and community-scoped access.
 - Catalogue search and filters, listing creation/editing, owner controls to pause, resume, and archive, and date-based availability.
+- Sixteen optimized local WebP demo images with category-specific fallback icons for listings without images.
 - Borrowing requests, owner approval/rejection, cancellation, handover, return initiation/confirmation, activity history, and condition snapshots.
 - Borrowing/lending dashboards and recipient-scoped notifications with read state.
 - Responsive React interface for the above flows and an Express API with liveness/readiness endpoints.
@@ -213,7 +214,7 @@ npm.cmd run indexes:ensure -w @sharenest/server
 npm.cmd run seed:demo -w @sharenest/server
 ~~~
 
-The index script validates the required indexes. The seed script uses a transaction and stable demo identifiers; it can be rerun. It creates Green Valley Community, five users, sixteen items, reservations, activities, and notifications. Provide the seed invite code and password through the local env file before running it.
+The index script validates the required indexes. The seed script uses a transaction and stable demo identifiers; it can be rerun. It creates Green Valley Community, five users, sixteen items, reservations, activities, and notifications. On rerun, it updates the 16 matching demo listings with corrected categories and local image paths while preserving manually created listings and custom external images. Provide the seed invite code and password through the local env file before running it. See [image sources and rights](docs/IMAGE_ASSETS.md); the generated images represent product types rather than the exact physical demo items.
 
 ## Build and run
 

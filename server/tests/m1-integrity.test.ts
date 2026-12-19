@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { MongoMemoryReplSet } from "mongodb-memory-server-core";
 import { parseConfig } from "../src/config/env.js";
 import { communityModel } from "../src/modules/communities/model.js";
-import { itemModel } from "../src/modules/items/model.js";
+import { isAllowedItemImageUrl, itemModel } from "../src/modules/items/model.js";
 import { dateRange, communityToday, isCalendarDate, isOverdue } from "../src/modules/reservations/domain/dates.js";
 import { canTransition } from "../src/modules/reservations/domain/state.js";
 import { reservationModel, slotModel } from "../src/modules/reservations/model.js";
@@ -27,6 +27,11 @@ describe("M1 domain and database integrity", () => {
   });
 
   it("enforces real local dates, inclusive ranges and the transition table", () => {
+    expect(isAllowedItemImageUrl("/images/items/cordless-drill.webp")).toBe(true);
+    expect(isAllowedItemImageUrl("https://example.test/drill.webp")).toBe(true);
+    expect(isAllowedItemImageUrl("http://example.test/drill.webp")).toBe(false);
+    expect(isAllowedItemImageUrl("/images/items/../private.webp")).toBe(false);
+    expect(isAllowedItemImageUrl("/images/items/drill.svg")).toBe(false);
     expect(isCalendarDate("2028-02-29")).toBe(true);
     expect(isCalendarDate("2027-02-29")).toBe(false);
     expect(communityToday("Asia/Kolkata", DateTime.fromISO("2026-12-18T20:00:00Z"))).toBe("2026-12-19");
@@ -62,12 +67,35 @@ describe("M1 domain and database integrity", () => {
     expect(counts[6]).toBe(1);
 
     const before = await reservationModel(connection).findOne({ status: "APPROVED" }).lean();
+    const beforeItem = await itemModel(connection).findOne({ title: "Garden Spade" }).lean();
     await seedDemo(connection, { ...input, now: DateTime.fromISO("2026-12-20T12:00:00Z") });
     expect(await Promise.all(names.map((name) => db.collection(name).countDocuments()))).toEqual(counts);
     const after = await reservationModel(connection).findById(before!._id).lean();
     expect(after?.startDate).toBe(before?.startDate);
+    expect((await itemModel(connection).findById(beforeItem!._id).lean())?.updatedAt.getTime()).toBe(beforeItem?.updatedAt.getTime());
 
     const users = userModel(connection);
+    const itemRecords = await itemModel(connection).find().lean();
+    expect(itemRecords.every((item) => item.imageUrls.length === 1 && /^\/images\/items\/[a-z0-9-]+\.webp$/.test(item.imageUrls[0]!))).toBe(true);
+    expect(itemRecords.find((item) => item.title === "Garden Spade")?.category).toBe("GARDENING");
+    expect(itemRecords.find((item) => item.title === "Stand Mixer")?.category).toBe("KITCHEN");
+    const spade = itemRecords.find((item) => item.title === "Garden Spade")!;
+    const drill = itemRecords.find((item) => item.title === "Cordless Drill")!;
+    await itemModel(connection).updateOne({ _id: spade._id }, { $set: { category: "HAND_TOOLS", imageUrls: [] } });
+    await itemModel(connection).updateOne({ _id: drill._id }, { $set: { imageUrls: ["https://example.test/custom.webp"] } });
+    const manual = await itemModel(connection).create({
+      ownerId: spade.ownerId, communityId: spade.communityId, title: "Owner-created item",
+      description: "A manually created listing that the demo seed must preserve.",
+      category: "OTHER", condition: "GOOD", imageUrls: [], maxBorrowDays: 7,
+    });
+    await seedDemo(connection, input);
+    const corrected = await itemModel(connection).findById(spade._id).lean();
+    expect(corrected?.category).toBe("GARDENING");
+    expect(corrected?.imageUrls).toEqual(["/images/items/garden-spade.webp"]);
+    expect((await itemModel(connection).findById(drill._id).lean())?.imageUrls).toEqual(["https://example.test/custom.webp"]);
+    expect((await itemModel(connection).findById(manual._id).lean())?.title).toBe("Owner-created item");
+    expect(await db.collection("items").countDocuments()).toBe(17);
+    expect(await db.collection("reservations").countDocuments()).toBe(12);
     const existing = await users.findOne().lean();
     await expect(users.create({ name: "Duplicate", email: existing!.email, passwordHash: "hash", communityId: existing!.communityId })).rejects.toMatchObject({ code: 11000 });
     const communities = communityModel(connection);

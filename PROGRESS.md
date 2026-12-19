@@ -1,6 +1,14 @@
 # Progress
 Current state: implementation through M7 is present. The final backend regression and submission collection are complete; full browser workflow and deployment gates remain pending.
 
+## Catalogue image refresh — 2026-12-19
+
+- Root cause: all 16 seeded items had empty imageUrls, so the client rendered its single generic wrench fallback. CSP already allowed same-origin images; no CSP relaxation was needed.
+- Generated 16 unbranded representative product illustrations, cropped and encoded as 600×600 local WebP assets (302,244 bytes total). Sources and output rights are documented in docs/IMAGE_ASSETS.md. Vite public assets and Express built static assets use the same /images/items/ paths.
+- Corrected seed categories by product type. The seed migration runs in its existing transaction, matches only stable demo item IDs plus community/owner/title, updates old categories and empty or prior local image URLs, and preserves custom external images and unrelated listings. API and Mongoose validation accept exact local WebP paths or valid HTTPS URLs; HTTP and traversal paths remain rejected.
+- Development MongoDB before/after: 5 users, 12 reservations, 17 items (16 stable demo items plus one manually created item). After npm.cmd run seed:demo -w @sharenest/server, all 16 demo items had the expected category and image path; counts were unchanged. No collection was deleted.
+- Focused checks: npm.cmd run test:m1 passed 2 tests; npm.cmd exec -w @sharenest/server -- vitest run tests/m2-m3-http.test.ts passed 1 test; server and client workspace builds passed; focused server ESLint passed. All 16 image URLs returned HTTP 200 with image/webp from Express and from a temporary Vite development server; the Express response retained CSP img-src 'self'. A local demo login and catalogue GET returned HTTP 200 with 17 items, including 16 local image paths. No credential value was printed. A signed-in browser catalogue screenshot has not been rechecked.
+
 ## Client session recovery — 2026-12-19
 
 - Browser report: the dashboard still displayed Alex while /api/v1/dashboard, /api/v1/communities/me, and /api/v1/notifications/unread-count returned 401. Code review found that the shared API client did not react to protected 401 responses, and the app could render cached /auth/me data after a failed recheck. TanStack Query's 15-second stale interval and retained prior data made the signed-in shell outlive the rejected session. The backend JWT verifier and cookie settings remained unchanged. The exact reason the original browser token failed verification was not captured.

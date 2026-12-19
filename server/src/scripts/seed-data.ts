@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { itemCategories, type ActivityAction, type ReservationStatus } from "@sharenest/contracts";
+import { type ActivityAction, type ItemCategory, type ReservationStatus } from "@sharenest/contracts";
 import bcrypt from "bcrypt";
 import { DateTime } from "luxon";
 import { type Connection, Types } from "mongoose";
@@ -13,12 +13,25 @@ import { userModel } from "../modules/users/model.js";
 import { withTransaction } from "../shared/database/connection.js";
 
 const names = ["Alex", "Priya", "Rahul", "Meera", "Sam"] as const;
-const titles = [
-  "Cordless Drill", "Garden Spade", "Pressure Washer", "Stand Mixer",
-  "Circular Saw", "Hedge Trimmer", "Steam Cleaner", "Camping Stove",
-  "Socket Wrench Set", "Ladder", "Leaf Blower", "Food Processor",
-  "Electric Sander", "Pruning Shears", "Vacuum Cleaner", "Camping Lantern",
-] as const;
+const demoItems = [
+  { title: "Cordless Drill", category: "POWER_TOOLS", image: "cordless-drill" },
+  { title: "Garden Spade", category: "GARDENING", image: "garden-spade" },
+  { title: "Pressure Washer", category: "CLEANING", image: "pressure-washer" },
+  { title: "Stand Mixer", category: "KITCHEN", image: "stand-mixer" },
+  { title: "Circular Saw", category: "POWER_TOOLS", image: "circular-saw" },
+  { title: "Hedge Trimmer", category: "GARDENING", image: "hedge-trimmer" },
+  { title: "Steam Cleaner", category: "CLEANING", image: "steam-cleaner" },
+  { title: "Camping Stove", category: "OUTDOOR", image: "camping-stove" },
+  { title: "Socket Wrench Set", category: "HAND_TOOLS", image: "socket-wrench-set" },
+  { title: "Ladder", category: "HOUSEHOLD", image: "ladder" },
+  { title: "Leaf Blower", category: "GARDENING", image: "leaf-blower" },
+  { title: "Food Processor", category: "KITCHEN", image: "food-processor" },
+  { title: "Electric Sander", category: "POWER_TOOLS", image: "electric-sander" },
+  { title: "Pruning Shears", category: "GARDENING", image: "pruning-shears" },
+  { title: "Vacuum Cleaner", category: "CLEANING", image: "vacuum-cleaner" },
+  { title: "Camping Lantern", category: "OUTDOOR", image: "camping-lantern" },
+] as const satisfies readonly { title: string; category: ItemCategory; image: string }[];
+const titles = demoItems.map((item) => item.title);
 const states: { status: ReservationStatus; start: number; end: number }[] = [
   { status: "REQUESTED", start: 4, end: 5 },
   { status: "APPROVED", start: 2, end: 3 },
@@ -86,15 +99,26 @@ export async function seedDemo(connection: Connection, input: DemoSeedInput): Pr
     }
     for (let index = 0; index < titles.length; index++) {
       const id = itemIds[index]!;
-      if (!(await items.exists({ _id: id }).session(session))) {
+      const item = demoItems[index]!;
+      const imageUrls = ["/images/items/" + item.image + ".webp"];
+      const existing = await items.findById(id).session(session);
+      if (!existing) {
         const loanIndex = states.findIndex((state, position) => position === index && ["CHECKED_OUT", "RETURN_PENDING"].includes(state.status));
         await items.create([{
           _id: id, ownerId: userIds[index % userIds.length]!, communityId,
           title: titles[index]!, description: `Synthetic demo listing for ${titles[index]}. Shared by a neighbor.`,
-          category: itemCategories[index % itemCategories.length]!, condition: "GOOD",
-          imageUrls: [], maxBorrowDays: 7, listingStatus: "ACTIVE",
+          category: item.category, condition: "GOOD",
+          imageUrls, maxBorrowDays: 7, listingStatus: "ACTIVE",
           currentLoanId: loanIndex >= 0 ? reservationIds[loanIndex]! : null,
         }], { session });
+      } else if (existing.communityId.equals(communityId) && existing.ownerId.equals(userIds[index % userIds.length]!) && existing.title === item.title) {
+        const changes: { category?: ItemCategory; imageUrls?: string[] } = {};
+        const previousCategory = ["POWER_TOOLS", "HAND_TOOLS", "GARDENING", "CLEANING", "KITCHEN", "HOUSEHOLD", "OUTDOOR", "OTHER"][index % 8];
+        if (existing.category === previousCategory && existing.category !== item.category) changes.category = item.category;
+        if (existing.imageUrls.length === 0 || existing.imageUrls.every((url) => url.startsWith("/images/items/"))) {
+          if (existing.imageUrls.length !== 1 || existing.imageUrls[0] !== imageUrls[0]) changes.imageUrls = imageUrls;
+        }
+        if (Object.keys(changes).length) await items.updateOne({ _id: id, communityId, ownerId: existing.ownerId, title: item.title }, { $set: changes }, { session });
       }
       const activityId = stableId(`activity:item:${index}`);
       if (!(await activities.exists({ _id: activityId }).session(session))) {
