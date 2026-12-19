@@ -1,5 +1,13 @@
 # Progress
-Current state: initial implementation through M7 is present. M8 and M9 remain pending. See the checkpoint below for verified scope and gaps.
+Current state: implementation through M7 is present. The final backend regression and submission collection are complete; full browser workflow and deployment gates remain pending.
+
+## Final submission verification — 2026-12-19
+
+- Added a Postman Collection v2.1 with all 35 implemented method/path pairs, grouped by feature, plus local import/execution guidance. It has safe empty credential variables, relies on Postman's cookie jar, and includes Origin on every state-changing request. JSON parsing, script syntax, Origin checks, and validation against the official v2.1 schema passed. The collection was not executed against Atlas.
+- Final isolated-database regression: npm.cmd exec -w @sharenest/server -- vitest run passed, 5 files and 9 tests. npm.cmd run build passed, including client TypeScript compilation and Vite production output. npm.cmd audit --audit-level=low found 0 vulnerabilities. No dependency installation was needed.
+- npm.cmd run lint initially failed on one unused Express error-handler parameter in server/src/app.ts. A no-op void reference preserved Express's required four-argument error handler; npm.cmd run lint and npm.cmd run build then passed.
+- Pre-push security scan covered current tracked paths, the new Postman files, and 96 unique blobs across 6 reachable commits. It found no tracked environment file, dependency directory, credential-bearing MongoDB URI, nonempty JWT/seed secret assignment, private-key block, or exact match to four local secret values. Secret values were not printed or changed. This pattern-based scan is not a substitute for review of any future commits.
+- Remaining submission evidence: screenshots, genuine Code0 output, complete browser workflow verification, Postman workflow demonstration on disposable data, deployment smoke results, and any required branding approval record. No public push was performed.
 
 ## Repository checkpoint — 2026-12-19
 

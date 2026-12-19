@@ -247,7 +247,7 @@ All application endpoints are under /api/v1. The implemented groups are:
 | Reservations | /reservations, /reservations/borrowing, /reservations/lending, /reservations/:id, activities and lifecycle actions |
 | Dashboard/notifications | /dashboard, /notifications, /notifications/unread-count, read actions |
 
-Methods, request bodies, response shapes, and access rules are in the [API reference](docs/API.md). **No Postman collection is committed yet**; creation and validation of one remains submission work.
+Methods, request bodies, response shapes, and access rules are in the [API reference](docs/API.md). Import the [Postman Collection v2.1 file](postman/ShareNest.postman_collection.json) and follow its [execution guide](postman/README.md). It groups all 35 implemented method/path pairs. Set baseUrl and appOrigin to match the running backend, then set demoEmail and demoPassword as local Postman values and log in. Postman's cookie jar carries the HttpOnly session; state-changing requests send Origin. Use a disposable database and select lifecycle branches individually. The collection was schema-validated, but has not been executed against Atlas.
 
 ## Authentication and security
 
@@ -267,7 +267,7 @@ npm.cmd run test:database
 npm.cmd run test:m1
 ~~~
 
-Previously recorded results: replica-set feasibility, database initialization/index checks, M1 integrity/seed, and M2–M6 HTTP integration tests passed; TypeScript compilation and production builds passed; npm audit reported zero vulnerabilities. MongoDB Atlas connectivity/ping, required indexes, and synthetic seed were verified. Both health endpoints returned status ok. Browser login and listing retrieval succeeded. These are the available verification records; there is no measured coverage percentage, performance benchmark, deployment verification, or full browser workflow result. See [testing notes](docs/TESTING.md) and [progress](PROGRESS.md).
+Final local regression on 2026-12-19: all 5 backend test files passed (9 tests) against isolated replica sets. The production build passed; lint passed after fixing an unused error-handler parameter; npm audit found zero vulnerabilities. The Postman collection passed v2.1 JSON Schema validation. Previously recorded Atlas connectivity/ping, required indexes, synthetic seed, both health endpoints, browser login, and listing retrieval remain valid evidence. There is no measured coverage percentage, performance benchmark, deployment verification, or full browser workflow result. See [testing notes](docs/TESTING.md) and [progress](PROGRESS.md).
 
 ## AI-assisted development and Code0
 
@@ -275,4 +275,4 @@ AI assistance was used during implementation and documentation review. No authen
 
 ## Known limitations and next steps
 
-The app has not been verified as deployed, and full browser journeys beyond login and listing retrieval have not been evidenced. Screenshots, a Postman collection, and genuine Code0 session evidence are still needed for a complete assessment package. Further improvements could include broader browser automation, accessibility review, operational monitoring, and deployment verification. See [known limitations](docs/KNOWN_LIMITATIONS.md) and the [deployment plan](docs/DEPLOYMENT.md).
+The app has not been verified as deployed, and full browser journeys beyond login and listing retrieval have not been evidenced. Screenshots and genuine Code0 session evidence are still needed for a complete assessment package. The Postman collection has been structurally validated but its workflows have not been executed as a submission demonstration. Further improvements could include broader browser automation, accessibility review, operational monitoring, and deployment verification. See [known limitations](docs/KNOWN_LIMITATIONS.md) and the [deployment plan](docs/DEPLOYMENT.md).

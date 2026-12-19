@@ -1,0 +1,1193 @@
+{
+  "info": {
+    "name": "ShareNest API",
+    "description": "Implemented ShareNest API routes. Configure variables locally. The collection is not a single linear scenario: destructive and mutually exclusive lifecycle branches must be selected manually on a disposable database. Postman retains the HttpOnly session cookie in its cookie jar; do not set an Authorization or Cookie header.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "description": "Backend origin; no trailing slash"
+    },
+    {
+      "key": "appOrigin",
+      "value": "http://localhost:3000",
+      "description": "Must exactly match server APP_ORIGIN"
+    },
+    {
+      "key": "demoEmail",
+      "value": "alex@demo.sharenest.test",
+      "description": "Seeded member email; change to owner or borrower as needed"
+    },
+    {
+      "key": "demoPassword",
+      "value": "",
+      "description": "Set locally; never commit or export its value"
+    },
+    {
+      "key": "newUserEmail",
+      "value": "new.member@demo.sharenest.test",
+      "description": "Unused address for registration"
+    },
+    {
+      "key": "demoInviteCode",
+      "value": "",
+      "description": "Set locally for onboarding only"
+    },
+    {
+      "key": "itemId",
+      "value": "",
+      "description": "24-character item ObjectId; create listing or paste a seeded item ID"
+    },
+    {
+      "key": "reservationId",
+      "value": "",
+      "description": "24-character reservation ObjectId"
+    },
+    {
+      "key": "notificationId",
+      "value": "",
+      "description": "24-character recipient notification ObjectId"
+    },
+    {
+      "key": "startDate",
+      "value": "",
+      "description": "Set automatically by availability/request pre-request scripts"
+    },
+    {
+      "key": "endDate",
+      "value": "",
+      "description": "Set automatically by availability/request pre-request scripts"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "description": "No session required.",
+      "item": [
+        {
+          "name": "Liveness",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/health/live",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test('Liveness ok', function () { pm.expect(pm.response.json().data.status).to.eql('ok'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Readiness",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/health/ready",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test('Database ready', function () { pm.expect(pm.response.json().data.status).to.eql('ok'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "description": "Login sets a cookie; logout clears it. Register and login are alternative entry points.",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{appOrigin}}",
+                "description": "Required exact application origin for unsafe methods"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "description": "Creates a new account in the selected database. Use an unused newUserEmail; run only on a disposable database.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"New Neighbor\",\n  \"email\": \"{{newUserEmail}}\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test('Object ID returned', function () { pm.expect(pm.response.json().data.id).to.match(/^[a-f0-9]{24}$/i); });",
+                  "pm.test('No password hash in response', function () { pm.expect(pm.response.text()).not.to.include('passwordHash'); });",
+                  "pm.test('Session cookie set', function () { pm.expect(pm.response.headers.get('Set-Cookie')).to.include('sharenest_session='); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{appOrigin}}",
+                "description": "Required exact application origin for unsafe methods"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "description": "Postman stores the HttpOnly sharenest_session cookie in its cookie jar for subsequent requests. Set demoPassword locally; do not export its value.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{demoEmail}}\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test('Object ID returned', function () { pm.expect(pm.response.json().data.id).to.match(/^[a-f0-9]{24}$/i); });",
+                  "pm.test('Session cookie set', function () { pm.expect(pm.response.headers.get('Set-Cookie')).to.include('sharenest_session='); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Current session",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/auth/me",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test('Object ID returned', function () { pm.expect(pm.response.json().data.id).to.match(/^[a-f0-9]{24}$/i); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{appOrigin}}",
+                "description": "Required exact application origin for unsafe methods"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/logout",
+            "description": "Clears the session cookie. Run after protected requests."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });",
+                  "pm.test('No response body', function () { pm.expect(pm.response.text()).to.eql(''); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Profile and community",
+      "description": "Joining is for an account with no community.",
+      "item": [
+        {
+          "name": "My profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/users/me",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test('Object ID returned', function () { pm.expect(pm.response.json().data.id).to.match(/^[a-f0-9]{24}$/i); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update my profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{appOrigin}}",
+                "description": "Required exact application origin for unsafe methods"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/users/me",
+            "description": "Changes the signed-in user's profile.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bio\": \"Happy to share useful tools with neighbors.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test('Data present', function () { pm.expect(pm.response.json()).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Join community",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{appOrigin}}",
+                "description": "Required exact application origin for unsafe methods"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/communities/join",
+            "description": "Use a newly registered account and the locally configured invite code. An existing member receives 409.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"inviteCode\": \"{{demoInviteCode}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test('Object ID returned', function () { pm.expect(pm.response.json().data.id).to.match(/^[a-f0-9]{24}$/i); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "My community",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/communities/me",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test('Object ID returned', function () { pm.expect(pm.response.json().data.id).to.match(/^[a-f0-9]{24}$/i); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Listings",
+      "description": "Owner mutations are stateful; run selectively.",
+      "item": [
+        {
+          "name": "Browse catalogue",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/items?page=1&limit=20&sort=newest",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test('Paginated list', function () { const body = pm.response.json(); pm.expect(body.data).to.be.an('array'); pm.expect(body.pagination).to.have.property('total'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "My listings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/items/mine?page=1&limit=20",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test('Paginated list', function () { const body = pm.response.json(); pm.expect(body.data).to.be.an('array'); pm.expect(body.pagination).to.have.property('total'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create listing",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{appOrigin}}",
+                "description": "Required exact application origin for unsafe methods"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/items",
+            "description": "Creates a listing owned by the signed-in member; stores returned ID in itemId. Use only on a disposable database.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Shared Cordless Drill\",\n  \"description\": \"Cordless drill available for small home repairs.\",\n  \"category\": \"POWER_TOOLS\",\n  \"condition\": \"GOOD\",\n  \"maxBorrowDays\": 7,\n  \"usageInstructions\": \"Return with the charger.\",\n  \"pickupInstructions\": \"Arrange pickup through the owner.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test('Object ID returned', function () { pm.expect(pm.response.json().data.id).to.match(/^[a-f0-9]{24}$/i); });",
+                  "if (pm.response.code === 201) { const id = pm.response.json().data?.id; if (id) pm.collectionVariables.set(\"itemId\", id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get listing",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/items/{{itemId}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test('Object ID returned', function () { pm.expect(pm.response.json().data.id).to.match(/^[a-f0-9]{24}$/i); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get availability",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/items/{{itemId}}/availability?from={{startDate}}&to={{endDate}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const start = new Date(); start.setUTCDate(start.getUTCDate() + 3);",
+                  "const end = new Date(); end.setUTCDate(end.getUTCDate() + 4);",
+                  "pm.collectionVariables.set('startDate', start.toISOString().slice(0, 10));",
+                  "pm.collectionVariables.set('endDate', end.toISOString().slice(0, 10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test('Reserved dates array', function () { pm.expect(pm.response.json().data.reservedDates).to.be.an('array'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Edit listing",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{appOrigin}}",
+                "description": "Required exact application origin for unsafe methods"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/items/{{itemId}}",
+            "description": "Owner only; use only on a disposable database.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Cordless drill with charger, available for small home repairs.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test('Object ID returned', function () { pm.expect(pm.response.json().data.id).to.match(/^[a-f0-9]{24}$/i); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pause listing",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{appOrigin}}",
+                "description": "Required exact application origin for unsafe methods"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/items/{{itemId}}/pause",
+            "description": "Owner only. Alters listing availability.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test('Paused', function () { pm.expect(pm.response.json().data.listingStatus).to.eql('PAUSED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Resume listing",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{appOrigin}}",
+                "description": "Required exact application origin for unsafe methods"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/items/{{itemId}}/resume",
+            "description": "Owner only. Requires a paused listing.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test('Active', function () { pm.expect(pm.response.json().data.listingStatus).to.eql('ACTIVE'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Archive listing",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{appOrigin}}",
+                "description": "Required exact application origin for unsafe methods"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/items/{{itemId}}/archive",
+            "description": "Owner only; requires no active commitments. Do not run as part of a borrowing walkthrough.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test('Archived', function () { pm.expect(pm.response.json().data.listingStatus).to.eql('ARCHIVED'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reservations",
+      "description": "Approval/rejection/cancellation are alternative paths. Owner and borrower actions require switching demoEmail and logging in again. Handover requires the current date to fall within the reservation period.",
+      "item": [
+        {
+          "name": "Request reservation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{appOrigin}}",
+                "description": "Required exact application origin for unsafe methods"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/reservations",
+            "description": "Borrower must differ from item owner. Saves reservationId. Dates are generated three and four UTC days ahead for the seeded Asia/Kolkata demo community.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemId\": \"{{itemId}}\",\n  \"startDate\": \"{{startDate}}\",\n  \"endDate\": \"{{endDate}}\",\n  \"purpose\": \"Borrowing for a small home repair.\",\n  \"borrowerNote\": \"I can collect at a convenient time.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const start = new Date(); start.setUTCDate(start.getUTCDate() + 3);",
+                  "const end = new Date(); end.setUTCDate(end.getUTCDate() + 4);",
+                  "pm.collectionVariables.set('startDate', start.toISOString().slice(0, 10));",
+                  "pm.collectionVariables.set('endDate', end.toISOString().slice(0, 10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test('Requested', function () { pm.expect(pm.response.json().data.status).to.eql('REQUESTED'); });",
+                  "if (pm.response.code === 201) { const id = pm.response.json().data?.id; if (id) pm.collectionVariables.set(\"reservationId\", id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "My borrowing",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/reservations/borrowing?page=1&limit=20",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test('Paginated list', function () { const body = pm.response.json(); pm.expect(body.data).to.be.an('array'); pm.expect(body.pagination).to.have.property('total'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "My lending",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/reservations/lending?page=1&limit=20",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test('Paginated list', function () { const body = pm.response.json(); pm.expect(body.data).to.be.an('array'); pm.expect(body.pagination).to.have.property('total'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get reservation",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/reservations/{{reservationId}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test('Object ID returned', function () { pm.expect(pm.response.json().data.id).to.match(/^[a-f0-9]{24}$/i); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reservation activities",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/reservations/{{reservationId}}/activities",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test('Activity list', function () { pm.expect(pm.response.json().data).to.be.an('array'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Approve reservation",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{appOrigin}}",
+                "description": "Required exact application origin for unsafe methods"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/reservations/{{reservationId}}/approve",
+            "description": "Item owner only. Allocates unique daily slots transactionally.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test('Approved', function () { pm.expect(pm.response.json().data.status).to.eql('APPROVED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject reservation",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{appOrigin}}",
+                "description": "Required exact application origin for unsafe methods"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/reservations/{{reservationId}}/reject",
+            "description": "Alternative branch from REQUESTED; do not run on a reservation you intend to approve.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Item unavailable for this request.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test('Rejected', function () { pm.expect(pm.response.json().data.status).to.eql('REJECTED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancel reservation",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{appOrigin}}",
+                "description": "Required exact application origin for unsafe methods"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/reservations/{{reservationId}}/cancel",
+            "description": "Alternative branch from REQUESTED or APPROVED; role rules depend on state.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Plans changed.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test('Cancelled', function () { pm.expect(pm.response.json().data.status).to.eql('CANCELLED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Handover item",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{appOrigin}}",
+                "description": "Required exact application origin for unsafe methods"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/reservations/{{reservationId}}/handover",
+            "description": "Owner only, on a date inside the approved range. A request dated three days ahead cannot be handed over immediately.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"condition\": \"GOOD\",\n  \"isFunctional\": true,\n  \"accessories\": [\n    \"charger\"\n  ],\n  \"damageNotes\": \"No visible damage.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test('Checked out', function () { pm.expect(pm.response.json().data.status).to.eql('CHECKED_OUT'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Initiate return",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{appOrigin}}",
+                "description": "Required exact application origin for unsafe methods"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/reservations/{{reservationId}}/initiate-return",
+            "description": "Borrower only, after handover.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test('Return pending', function () { pm.expect(pm.response.json().data.status).to.eql('RETURN_PENDING'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirm return",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{appOrigin}}",
+                "description": "Required exact application origin for unsafe methods"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/reservations/{{reservationId}}/confirm-return",
+            "description": "Owner only, after borrower initiates return.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"condition\": \"GOOD\",\n  \"isFunctional\": true,\n  \"accessories\": [\n    \"charger\"\n  ],\n  \"damageNotes\": \"Returned in good condition.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test('Completed', function () { pm.expect(pm.response.json().data.status).to.eql('COMPLETED'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "description": "Member-scoped summary.",
+      "item": [
+        {
+          "name": "My dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/dashboard",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test('Summary present', function () { pm.expect(pm.response.json().data.summary).to.have.property('activeListings'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "description": "Recipient-scoped list and read state.",
+      "item": [
+        {
+          "name": "My notifications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/notifications?page=1&limit=20",
+            "description": "Stores the first returned notification ID when available."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test('Paginated list', function () { const body = pm.response.json(); pm.expect(body.data).to.be.an('array'); pm.expect(body.pagination).to.have.property('total'); });",
+                  "if (pm.response.code === 200) { const first = pm.response.json().data[0]; if (first?.id) pm.collectionVariables.set('notificationId', first.id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unread count",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/notifications/unread-count",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test('Numeric unread count', function () { pm.expect(pm.response.json().data.count).to.be.a('number'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mark notification read",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{appOrigin}}",
+                "description": "Required exact application origin for unsafe methods"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/notifications/{{notificationId}}/read",
+            "description": "Requires an ID belonging to the signed-in recipient."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mark all read",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{appOrigin}}",
+                "description": "Required exact application origin for unsafe methods"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/notifications/read-all",
+            "description": "Marks only the signed-in recipient's notifications."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

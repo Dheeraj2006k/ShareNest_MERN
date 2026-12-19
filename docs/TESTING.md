@@ -16,8 +16,10 @@ The root scripts for the first three groups are test:feasibility, test:database,
 
 ## Recorded results
 
-The feasibility, database lifecycle, M1 integrity, M2–M3 HTTP, and M4–M6 HTTP tests were reported passing. TypeScript compilation and production builds passed. npm audit reported zero vulnerabilities. Atlas connection and ping, required indexes, demo seed, health endpoints, browser login, and catalogue retrieval were also verified locally. Exact later test logs are not retained in [PROGRESS.md](../PROGRESS.md), so these are reported results, not a newly executed gate.
+On 2026-12-19, the final local regression command npm.cmd exec -w @sharenest/server -- vitest run passed: **5 files, 9 tests**. The tests use isolated MongoDB replica sets, not Atlas. npm.cmd run build passed, including client TypeScript compilation and Vite production output. npm.cmd run lint initially failed on an unused Express error-handler parameter; the no-op signature-preserving fix is in server/src/app.ts, and lint passed on rerun. npm.cmd audit --audit-level=low found **0 vulnerabilities**. The [Postman collection](../postman/ShareNest.postman_collection.json) parsed, its scripts compiled, all unsafe requests had Origin, and it passed the official v2.1 JSON Schema. It was not executed against Atlas.
+
+Earlier reported results include Atlas connection and ping, required indexes, demo seed, health endpoints, browser login, and catalogue retrieval. Exact earlier logs are not retained in [PROGRESS.md](../PROGRESS.md), so they are reported prior evidence rather than newly executed checks.
 
 ## Remaining verification
 
-Full browser journeys, mobile and keyboard accessibility checks, deployed application smoke tests, final regression, coverage measurement, and performance benchmarks have not been evidenced. Add results only after running those checks. Do not infer that a route is browser-verified merely because its HTTP integration test passed.
+Full browser journeys, mobile and keyboard accessibility checks, deployed application smoke tests, a Postman workflow demonstration, coverage measurement, and performance benchmarks have not been evidenced. Add results only after running those checks. Do not infer that a route is browser-verified merely because its HTTP integration test passed.

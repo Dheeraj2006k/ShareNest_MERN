@@ -57,6 +57,7 @@ export function createApp(config?: AppConfig, connection?: Connection) {
     app.get("/{*path}", (_req, res) => { res.sendFile(join(clientDir, "index.html")); });
   }
   const handleError: express.ErrorRequestHandler = (error: unknown, _req, res, _next) => {
+    void _next;
     const requestId = res.getHeader("X-Request-Id");
     if (error instanceof ZodError) {
       res.status(400).json({ error: { code: "VALIDATION_ERROR", message: "Invalid input", requestId, details: error.issues.map(issue => ({ field: issue.path.join("."), message: issue.message })) } }); return;
